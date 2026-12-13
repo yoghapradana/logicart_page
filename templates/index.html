@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, project_card, member_card %}
+{% block title %}{{ site.name }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow">{{ site.location }}</span>
+      <h1>{{ site.tagline }}</h1>
+      <p class="lead">{{ site.description }}</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="{{ url_for('portfolio') }}">See our work</a>
+        <a class="btn btn-ghost" href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><span class="logo-art"></span></div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="container stats-grid">
+    {% for s in stats %}
+      <div class="stat">
+        <strong><span class="count" data-target="{{ s.value }}">{{ s.value }}</span>{{ s.suffix }}</strong>
+        <span>{{ s.label }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">{{ about.eyebrow }}</span>
+      <h2>{{ about.title }}</h2>
+      <p class="muted">{{ about.text }}</p>
+      <a class="link-arrow" href="{{ url_for('team') }}">Meet the team &rarr;</a>
+    </div>
+    <div class="points">
+      {% for p in about.points %}
+        <div class="card point">
+          <h3>{{ p.title }}</h3>
+          <p class="muted">{{ p.text }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">What we do</span>
+      <h2>Services</h2>
+    </div>
+    <div class="grid grid-4">
+      {% for s in services %}
+        <article class="card service">
+          <div class="icon">{{ icon(s.icon) }}</div>
+          <h3>{{ s.title }}</h3>
+          <p class="muted">{{ s.text }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head row">
+      <div>
+        <span class="eyebrow">Selected work</span>
+        <h2>Featured projects</h2>
+      </div>
+      <a class="link-arrow" href="{{ url_for('portfolio') }}">All projects &rarr;</a>
+    </div>
+    <div class="grid grid-3">
+      {% for p in projects %}{{ project_card(p) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">How we work</span>
+      <h2>From first message to handover</h2>
+    </div>
+    <ol class="process">
+      {% for step in process %}
+        <li class="card">
+          <span class="step-no">{{ loop.index }}</span>
+          <h3>{{ step.title }}</h3>
+          <p class="muted">{{ step.text }}</p>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">The people</span>
+      <h2>Our team</h2>
+    </div>
+    <div class="grid grid-4">
+      {% for m in team %}{{ member_card(m) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section tech">
+  <div class="container">
+    <p class="eyebrow center">Tools we use</p>
+    <div class="chips center">
+      {% for t in tech %}<span class="chip lg">{{ t }}</span>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Kind words</span>
+      <h2>What clients say</h2>
+    </div>
+    <div class="grid grid-3">
+      {% for t in testimonials %}
+        <figure class="card quote">
+          <blockquote>&ldquo;{{ t.quote }}&rdquo;</blockquote>
+          <figcaption><strong>{{ t.name }}</strong><span class="muted">{{ t.role }}</span></figcaption>
+        </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container cta">
+    <h2>Have a project in mind?</h2>
+    <p>Tell us what you want to build. The first conversation is free.</p>
+    <a class="btn btn-primary" href="{{ url_for('contact') }}">Get in touch</a>
+  </div>
+</section>
+{% endblock %}

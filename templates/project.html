@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}{{ project.title }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <a class="link-arrow" href="{{ url_for('portfolio') }}">&larr; Back to portfolio</a>
+    <div class="project-top spaced">
+      <span class="tag">{{ project.category }}</span>
+      <span class="status {{ 'done' if project.progress == 100 else 'wip' }}">{{ project.status }}</span>
+      <span class="muted">{{ project.year }}</span>
+    </div>
+    <h1>{{ project.title }}</h1>
+    <p class="lead">{{ project.summary }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container detail">
+    <div>
+      <h2>Overview</h2>
+      <p class="muted">{{ project.description }}</p>
+
+      <h2>Highlights</h2>
+      <ul class="checks">
+        {% for h in project.highlights %}<li>{{ h }}</li>{% endfor %}
+      </ul>
+    </div>
+
+    <aside class="card side">
+      <h3>Project facts</h3>
+      <dl>
+        <dt>Progress</dt>
+        <dd>
+          <div class="progress"><span style="width: {{ project.progress }}%"></span></div>
+          <small class="muted">{{ project.progress }}%</small>
+        </dd>
+        <dt>Technology</dt>
+        <dd class="chips">{% for t in project.tech %}<span class="chip">{{ t }}</span>{% endfor %}</dd>
+        {% if lead %}
+        <dt>Project lead</dt>
+        <dd class="lead-row">{{ avatar(lead) }}<span><strong>{{ lead.name }}</strong><br><small class="muted">{{ lead.role }}</small></span></dd>
+        {% endif %}
+      </dl>
+      <a class="btn btn-primary block" href="{{ url_for('contact') }}">Ask about a similar project</a>
+    </aside>
+  </div>
+
+  <div class="container pager">
+    {% if prev_project %}<a href="{{ url_for('project', slug=prev_project.slug) }}">&larr; {{ prev_project.title }}</a>{% else %}<span></span>{% endif %}
+    {% if next_project %}<a href="{{ url_for('project', slug=next_project.slug) }}">{{ next_project.title }} &rarr;</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

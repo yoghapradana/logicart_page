@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import project_card %}
+{% block title %}Portfolio{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Our work</span>
+    <h1>Portfolio</h1>
+    <p class="lead">Selected projects across IoT, hardware, web and machine learning.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="filters" role="group" aria-label="Filter projects">
+      <button class="filter active" type="button" data-filter="all">All</button>
+      {% for c in categories %}
+        <button class="filter" type="button" data-filter="{{ c }}">{{ c }}</button>
+      {% endfor %}
+    </div>
+    <div class="grid grid-3" id="project-grid">
+      {% for p in projects %}{{ project_card(p, members) }}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

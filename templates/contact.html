@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Say hello</span>
+    <h1>Contact</h1>
+    <p class="lead">Tell us about your idea. We usually reply within a day.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container contact-grid">
+    <form class="card form" method="post" action="{{ url_for('contact') }}" novalidate>
+      <label>Name
+        <input type="text" name="name" value="{{ form.get('name', '') }}" required autocomplete="name">
+      </label>
+      <label>Email
+        <input type="email" name="email" value="{{ form.get('email', '') }}" required autocomplete="email">
+      </label>
+      <label>Message
+        <textarea name="message" rows="6" required>{{ form.get('message', '') }}</textarea>
+      </label>
+      <button class="btn btn-primary" type="submit">Send message</button>
+    </form>
+
+    <div class="contact-info">
+      <div class="card">
+        <h3>Direct</h3>
+        <ul class="plain">
+          <li><span class="muted">Email</span><br><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+          <li><span class="muted">WhatsApp</span><br><a href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener">{{ site.phone }}</a></li>
+          <li><span class="muted">Location</span><br>{{ site.location }}</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Find us</h3>
+        <div class="socials">
+          {% for s in site.socials %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.label }}</a>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

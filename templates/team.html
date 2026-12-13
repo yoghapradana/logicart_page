@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import member_card %}
+{% block title %}Team{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">The people</span>
+    <h1>Meet the team</h1>
+    <p class="lead">A small group covering firmware, hardware, web and data.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid grid-4">
+    {% for m in team %}{{ member_card(m) }}{% endfor %}
+  </div>
+</section>
+{% endblock %}
