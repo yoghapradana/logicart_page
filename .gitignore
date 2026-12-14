@@ -1,2 +1,10 @@
-__pycache__
-.venv
+# Secrets
+.env
+
+# Runtime data
+messages.jsonl
+
+# Python
+__pycache__/
+*.pyc
+.venv/
