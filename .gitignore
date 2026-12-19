@@ -1,8 +1,14 @@
 # Secrets
 .env
+.env.local
+.env.*.local
+
+# Vercel
+.vercel/
 
 # Runtime data
 messages.jsonl
+messages.csv
 
 # Python
 __pycache__/

@@ -1,22 +1,21 @@
-import json
 import os
 from datetime import datetime
-from pathlib import Path
 
-from dotenv import load_dotenv
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
-import data
+import db
 
-BASE_DIR = Path(__file__).resolve().parent
-load_dotenv(BASE_DIR / ".env")
+db.load_env()
 
-app = Flask(__name__)
+# Static files live in public/. Vercel serves that folder from its CDN at the
+# site root; running locally, Flask serves the same folder at "/".
+app = Flask(__name__, static_folder="public", static_url_path="")
 
 SECRET_KEY = os.environ.get("SECRET_KEY")
 if not SECRET_KEY:
     raise RuntimeError(
-        "SECRET_KEY is not set. Copy .env.example to .env and set a value, e.g.\n"
+        "SECRET_KEY is not set. Copy .env.example to .env (or add it to the Vercel project's "
+        "environment variables) and set a value, e.g.\n"
         '  python -c "import secrets; print(secrets.token_hex(32))"'
     )
 app.config["SECRET_KEY"] = SECRET_KEY
@@ -24,39 +23,40 @@ app.config["SECRET_KEY"] = SECRET_KEY
 
 @app.context_processor
 def inject_globals():
-    return {"site": data.SITE, "year": datetime.now().year}
+    return {"site": db.content("site"), "year": datetime.now().year}
 
 
 def team_by_slug():
-    return {m["slug"]: m for m in data.TEAM}
+    return {m["slug"]: m for m in db.content("team")}
 
 
 @app.route("/")
 def home():
     return render_template(
         "index.html",
-        stats=data.STATS,
-        about=data.ABOUT,
-        services=data.SERVICES,
-        projects=data.PROJECTS[:3],
-        process=data.PROCESS,
-        tech=data.TECH,
-        testimonials=data.TESTIMONIALS,
-        team=data.TEAM,
+        stats=db.content("stats"),
+        about=db.content("about"),
+        services=db.content("services"),
+        projects=db.content("projects")[:3],
+        process=db.content("process"),
+        tech=db.content("tech"),
+        testimonials=db.content("testimonials"),
+        team=db.content("team"),
     )
 
 
 @app.route("/team")
 def team():
-    return render_template("team.html", team=data.TEAM)
+    return render_template("team.html", team=db.content("team"))
 
 
 @app.route("/portfolio")
 def portfolio():
-    categories = sorted({p["category"] for p in data.PROJECTS})
+    projects = db.content("projects")
+    categories = sorted({p["category"] for p in projects})
     return render_template(
         "portfolio.html",
-        projects=data.PROJECTS,
+        projects=projects,
         categories=categories,
         members=team_by_slug(),
     )
@@ -64,7 +64,7 @@ def portfolio():
 
 @app.route("/portfolio/<slug>")
 def project(slug):
-    projects = data.PROJECTS
+    projects = db.content("projects")
     idx = next((i for i, p in enumerate(projects) if p["slug"] == slug), None)
     if idx is None:
         abort(404)
@@ -88,14 +88,20 @@ def contact():
             flash("Please fill in all fields.", "error")
             return render_template("contact.html", form=request.form), 400
 
-        entry = {
-            "time": datetime.now().isoformat(timespec="seconds"),
-            "name": name,
-            "email": email,
-            "message": message,
-        }
-        with open(BASE_DIR / "messages.jsonl", "a", encoding="utf-8") as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        if len(name) > 100 or len(email) > 254 or len(message) > 5000:
+            flash("One of the fields is too long.", "error")
+            return render_template("contact.html", form=request.form), 400
+
+        try:
+            db.save_message({"name": name, "email": email, "message": message})
+        except Exception:
+            app.logger.exception("Could not store contact message")
+            flash(
+                "Sorry, we could not send your message. Please email us at "
+                f"{db.content('site')['email']} instead.",
+                "error",
+            )
+            return render_template("contact.html", form=request.form), 500
 
         flash("Thanks! We received your message and will reply soon.", "success")
         return redirect(url_for("contact"))
