@@ -1,0 +1,53 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<div class="row-head">
+  <h1>Projects</h1>
+  <a class="btn btn-primary" href="{{ url_for('admin.project_new') }}">+ New project</a>
+</div>
+<p class="muted">The portfolio shows projects in this order, and the first three appear on the home page.
+  {% if edited %}You are editing a saved list.{% else %}Nothing has been edited here yet: the list below comes from Global Config / data.py and becomes yours on the first save.{% endif %}</p>
+
+{% if projects %}
+<div class="table-wrap card">
+  <table>
+    <thead><tr><th>#</th><th>Project</th><th>Category</th><th>Status</th><th>Year</th><th class="right">Actions</th></tr></thead>
+    <tbody>
+    {% for p in projects %}
+      <tr>
+        <td class="muted">{{ loop.index }}</td>
+        <td><strong>{{ p.title }}</strong><br><small class="muted">/portfolio/{{ p.slug }}</small></td>
+        <td>{{ p.category }}</td>
+        <td>{{ p.status }} <small class="muted">{{ p.progress }}%</small></td>
+        <td>{{ p.year }}</td>
+        <td class="right actions">
+          <form method="post" action="{{ url_for('admin.project_move', slug=p.slug) }}">{{ csrf() }}
+            <input type="hidden" name="direction" value="up">
+            <button class="btn btn-sm" title="Move up" aria-label="Move {{ p.title }} up" {% if loop.first %}disabled{% endif %}>&uarr;</button>
+          </form>
+          <form method="post" action="{{ url_for('admin.project_move', slug=p.slug) }}">{{ csrf() }}
+            <input type="hidden" name="direction" value="down">
+            <button class="btn btn-sm" title="Move down" aria-label="Move {{ p.title }} down" {% if loop.last %}disabled{% endif %}>&darr;</button>
+          </form>
+          <a class="btn btn-sm" href="{{ url_for('admin.project_media', slug=p.slug) }}">Media{% if p.gallery %} ({{ p.gallery|length }}){% endif %}</a>
+          <a class="btn btn-sm" href="{{ url_for('admin.project_edit', slug=p.slug) }}">Edit</a>
+          <form method="post" action="{{ url_for('admin.project_delete', slug=p.slug) }}" onsubmit="return confirm('Delete this project?')">{{ csrf() }}
+            <button class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif not failed %}
+<p class="card empty">No projects. Add one, or reset to the default list.</p>
+{% endif %}
+
+{% if edited %}
+<form class="reset" method="post" action="{{ url_for('admin.projects_reset') }}" onsubmit="return confirm('Throw away your edits, including uploaded project photos and videos, and go back to the Global Config / data.py list?')">{{ csrf() }}
+  <button class="btn btn-ghost btn-sm">Reset to defaults</button>
+</form>
+{% endif %}
+{% endblock %}

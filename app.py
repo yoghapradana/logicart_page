@@ -1,8 +1,10 @@
+import io
 import os
 from datetime import datetime
 
-from flask import Flask, abort, flash, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, send_file, url_for
 
+import admin
 import db
 
 db.load_env()
@@ -19,6 +21,12 @@ if not SECRET_KEY:
         '  python -c "import secrets; print(secrets.token_hex(32))"'
     )
 app.config["SECRET_KEY"] = SECRET_KEY
+# Vercel rejects request bodies over about 4.5 MB before they reach Flask; refuse the same locally.
+app.config["MAX_CONTENT_LENGTH"] = 4_500_000
+app.jinja_env.globals.update(media_kind=db.media_kind, video_embed=db.video_embed)
+
+# Hidden admin area (see admin.py). Nothing on the public site links to it.
+admin.init_app(app)
 
 
 @app.context_processor
@@ -109,9 +117,41 @@ def contact():
     return render_template("contact.html", form={})
 
 
+@app.route("/media/<filename>")
+def media_file(filename):
+    """Team photos and project photos/videos. Stored privately; served from here so the store stays private."""
+    if not db.is_media_name(filename):
+        abort(404)
+    try:
+        body = db.media_get(filename)
+    except Exception:
+        app.logger.exception("Could not read media file")
+        abort(503)
+    if body is None:
+        abort(404)
+
+    # File names are random and never reused, so the response can be cached for good.
+    response = send_file(
+        io.BytesIO(body),
+        mimetype=db.media_type(filename),
+        conditional=True,  # lets browsers seek inside videos (Range requests)
+        etag=filename,
+        max_age=31536000,
+    )
+    response.headers["Cache-Control"] = "public, max-age=31536000, s-maxage=31536000, immutable"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    return response
+
+
 @app.errorhandler(404)
 def not_found(_):
     return render_template("404.html"), 404
+
+
+@app.errorhandler(413)
+def too_large(_):
+    return "That upload is too large. Files must be under 4 MB.", 413
 
 
 if __name__ == "__main__":

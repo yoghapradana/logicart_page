@@ -11,11 +11,16 @@
 {%- endmacro %}
 
 {% macro avatar(member) -%}
+  {%- if member.photo -%}
+  <div class="avatar photo"><img src="{{ url_for('media_file', filename=member.photo) }}" alt="{{ member.name }}" loading="lazy" width="96" height="96"></div>
+  {%- else -%}
   <div class="avatar" aria-hidden="true">{{ (member.name.split()|map('first')|join(''))[:2]|upper }}</div>
+  {%- endif -%}
 {%- endmacro %}
 
 {% macro project_card(p, members) -%}
   <article class="card project-card" data-category="{{ p.category }}">
+    {% if p.cover %}<a class="cover" href="{{ url_for('project', slug=p.slug) }}" tabindex="-1" aria-hidden="true"><img src="{{ url_for('media_file', filename=p.cover) }}" alt="" loading="lazy"></a>{% endif %}
     <div class="project-top">
       <span class="tag">{{ p.category }}</span>
       <span class="status {{ 'done' if p.progress == 100 else 'wip' }}">{{ p.status }}</span>

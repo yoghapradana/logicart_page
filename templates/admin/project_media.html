@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf %}
+{% block title %}Media · {{ project.title }}{% endblock %}
+{% block content %}
+<a class="muted" href="{{ url_for('admin.projects') }}">&larr; Projects</a>
+<div class="row-head">
+  <h1>Media: {{ project.title }}</h1>
+  <a class="btn btn-sm" href="{{ url_for('admin.project_edit', slug=project.slug) }}">Project details</a>
+</div>
+<p class="muted">Photos and short videos for the project page. The first photo is also the cover on the project cards. {{ project.gallery|length }} of {{ max_items }} used.</p>
+
+<form class="card form" method="post" action="{{ url_for('admin.project_media_upload', slug=project.slug) }}" enctype="multipart/form-data">
+  {{ csrf() }}
+  <div class="grid2">
+    <label>Photo or video <small class="muted">(JPG, PNG, WebP, MP4 or WebM, max {{ max_mb }} MB)</small>
+      <input type="file" name="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" data-media="image video" required>
+    </label>
+    <label>Caption <small class="muted">(optional)</small>
+      <input name="caption" maxlength="200">
+    </label>
+  </div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Upload</button></div>
+  <p class="muted small">Photos are resized automatically. For longer videos, upload them to YouTube or Vimeo and paste the link in the project details.</p>
+</form>
+
+{% if project.gallery %}
+<div class="gallery-admin">
+  {% for g in project.gallery %}
+  {% set kind = media_kind(g.file) %}
+  <div class="card media-item">
+    {% if kind == 'video' %}
+      <video src="{{ url_for('media_file', filename=g.file) }}" controls preload="metadata" muted></video>
+    {% else %}
+      <img src="{{ url_for('media_file', filename=g.file) }}" alt="{{ g.caption }}" loading="lazy">
+    {% endif %}
+    <form method="post" action="{{ url_for('admin.project_media_item', slug=project.slug) }}">{{ csrf() }}
+      <input type="hidden" name="file" value="{{ g.file }}">
+      <input type="hidden" name="action" value="caption">
+      <input name="caption" value="{{ g.caption }}" maxlength="200" placeholder="Caption" aria-label="Caption">
+      <button class="btn btn-sm">Save caption</button>
+    </form>
+    <div class="actions">
+      <form method="post" action="{{ url_for('admin.project_media_item', slug=project.slug) }}">{{ csrf() }}
+        <input type="hidden" name="file" value="{{ g.file }}"><input type="hidden" name="action" value="up">
+        <button class="btn btn-sm" aria-label="Move earlier" title="Move earlier" {% if loop.first %}disabled{% endif %}>&larr;</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.project_media_item', slug=project.slug) }}">{{ csrf() }}
+        <input type="hidden" name="file" value="{{ g.file }}"><input type="hidden" name="action" value="down">
+        <button class="btn btn-sm" aria-label="Move later" title="Move later" {% if loop.last %}disabled{% endif %}>&rarr;</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.project_media_item', slug=project.slug) }}" onsubmit="return confirm('Remove this file permanently?')">{{ csrf() }}
+        <input type="hidden" name="file" value="{{ g.file }}"><input type="hidden" name="action" value="remove">
+        <button class="btn btn-sm btn-danger">Remove</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="card empty">No photos or videos yet.</p>
+{% endif %}
+{% endblock %}

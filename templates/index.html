@@ -11,7 +11,7 @@
       <p class="lead">{{ site.description }}</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="{{ url_for('portfolio') }}">See our work</a>
-        <a class="btn btn-ghost" href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener">Chat on WhatsApp</a>
+        {% if site.whatsapp %}<a class="btn btn-ghost" href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener">Chat on WhatsApp</a>{% else %}<a class="btn btn-ghost" href="{{ url_for('contact') }}">Contact us</a>{% endif %}
       </div>
     </div>
     <div class="hero-art" aria-hidden="true"><span class="logo-art"></span></div>

@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<div class="row-head">
+  <h1>Messages <small class="muted">({{ total }})</small></h1>
+  {% if total %}<a class="btn btn-sm" href="{{ url_for('admin.messages_csv') }}">Download CSV</a>{% endif %}
+</div>
+
+{% for m in shown %}
+{% set done = m.id in handled %}
+<details class="card msg {{ 'done' if done }}">
+  <summary>
+    <span class="who"><strong>{{ m.name or 'Unknown' }}</strong> <span class="muted">{{ m.email }}</span></span>
+    <span class="meta">
+      {% if not done %}<span class="badge new">New</span>{% endif %}
+      <small class="muted nowrap">{{ m.created_at[:16].replace('T', ' ') }}</small>
+    </span>
+  </summary>
+  <div class="msg-body">{{ m.message }}</div>
+  <div class="actions">
+    <a class="btn btn-sm btn-primary" href="mailto:{{ m.email }}?subject={{ subject }}">Reply by email</a>
+    <form method="post" action="{{ url_for('admin.message_handled') }}">{{ csrf() }}
+      <input type="hidden" name="id" value="{{ m.id }}">
+      <input type="hidden" name="page" value="{{ page }}">
+      <input type="hidden" name="value" value="{{ '0' if done else '1' }}">
+      <button class="btn btn-sm">{{ 'Mark as not handled' if done else 'Mark as handled' }}</button>
+    </form>
+    <form method="post" action="{{ url_for('admin.message_delete') }}" onsubmit="return confirm('Delete this message permanently?')">{{ csrf() }}
+      <input type="hidden" name="id" value="{{ m.id }}">
+      <input type="hidden" name="page" value="{{ page }}">
+      <button class="btn btn-sm btn-danger">Delete</button>
+    </form>
+  </div>
+</details>
+{% else %}
+  {% if not failed %}<p class="card empty">No messages{% if page > 1 %} on this page{% endif %}.</p>{% endif %}
+{% endfor %}
+
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if page > 1 %}<a class="btn btn-sm" href="{{ url_for('admin.messages', page=page - 1) }}">&larr; Newer</a>{% else %}<span></span>{% endif %}
+  <small class="muted">Page {{ page }} of {{ pages }}</small>
+  {% if page < pages %}<a class="btn btn-sm" href="{{ url_for('admin.messages', page=page + 1) }}">Older &rarr;</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

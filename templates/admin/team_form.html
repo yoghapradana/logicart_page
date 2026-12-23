@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<a class="muted" href="{{ url_for('admin.team') }}">&larr; Team</a>
+<h1>{{ title }}</h1>
+
+<form class="card form" method="post" action="{{ action }}" enctype="multipart/form-data">
+  {{ csrf() }}
+  <div class="grid2">
+    <label>Name
+      <input name="name" value="{{ values.name or '' }}" maxlength="60" required>
+    </label>
+    <label>Role
+      <input name="role" value="{{ values.role or '' }}" maxlength="80" placeholder="Full-stack Developer">
+    </label>
+  </div>
+  <label>Short bio
+    <textarea name="bio" rows="3" maxlength="600">{{ values.bio or '' }}</textarea>
+  </label>
+  <label>Skills <small class="muted">(separate with commas)</small>
+    <input name="skills" value="{{ values.skills or '' }}">
+  </label>
+  <label>Links <small class="muted">(one per line, written as  Label | https://address)</small>
+    <textarea name="links" rows="3" placeholder="GitHub | https://github.com/...">{{ values.links or '' }}</textarea>
+  </label>
+
+  <div class="photo-field">
+    {% if photo %}<img class="thumb round big" src="{{ url_for('media_file', filename=photo) }}" alt="Current photo">{% endif %}
+    <div>
+      <label>{{ 'Replace photo' if photo else 'Photo' }} <small class="muted">(JPG, PNG or WebP, max 4 MB; large photos are shrunk automatically)</small>
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" data-media="image">
+      </label>
+      {% if photo %}
+      <label class="check"><input type="checkbox" name="remove_photo" value="1"> Remove the current photo</label>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Save member</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin.team') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

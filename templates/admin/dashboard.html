@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="grid3">
+  <a class="card stat" href="{{ url_for('admin.projects') }}">
+    <span class="num">{{ project_count }}</span>
+    <span>Projects</span>
+    <small class="muted">{{ 'Edited here' if projects_edited else 'From Global Config / data.py' }}</small>
+  </a>
+  <a class="card stat" href="{{ url_for('admin.messages') }}">
+    <span class="num">{{ message_count }}</span>
+    <span>Messages</span>
+    <small class="muted">{{ unhandled }} not handled</small>
+  </a>
+  <div class="card stat">
+    <span class="num sm">{{ {'blob': 'Vercel Blob', 'local': 'Local files', 'none': 'Not connected'}[mode] }}</span>
+    <span>Storage</span>
+    <small class="muted">
+      {% if mode == 'blob' %}Edits and messages are saved in your private Blob store.
+      {% elif mode == 'local' %}Running locally: saved to content_overrides.json and messages.jsonl.
+      {% else %}Connect a private Blob store to this project to save anything.{% endif %}
+    </small>
+  </div>
+</div>
+
+<div class="row-head">
+  <h2>Latest messages</h2>
+  <a href="{{ url_for('admin.messages') }}">All messages &rarr;</a>
+</div>
+{% if recent %}
+<div class="card list">
+  {% for m in recent %}
+  <div class="list-row">
+    <div>
+      <strong>{{ m.name or 'Unknown' }}</strong>
+      {% if m.id not in handled %}<span class="badge new">New</span>{% endif %}
+      <div class="muted clip">{{ m.message }}</div>
+    </div>
+    <small class="muted nowrap">{{ m.created_at[:10] }}</small>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="muted">No messages yet.</p>
+{% endif %}
+{% endblock %}

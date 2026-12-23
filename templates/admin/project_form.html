@@ -1,0 +1,71 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<a class="muted" href="{{ url_for('admin.projects') }}">&larr; Projects</a>
+<h1>{{ title }}</h1>
+
+<form class="card form" method="post" action="{{ action }}">
+  {{ csrf() }}
+  <div class="grid2">
+    <label>Title
+      <input name="title" value="{{ values.title or '' }}" maxlength="120" required>
+    </label>
+    <label>URL name
+      <input name="slug" value="{{ values.slug or '' }}" maxlength="80" pattern="[a-z0-9\-]*" placeholder="auto from title">
+      <small class="muted">Part of the project's web address. Changing it breaks old links.</small>
+    </label>
+    <label>Category
+      <input name="category" value="{{ values.category or '' }}" maxlength="40" list="categories" placeholder="IoT, Web, Hardware...">
+      <datalist id="categories">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+      <small class="muted">Categories become the filter buttons on the portfolio page.</small>
+    </label>
+    <label>Year
+      <input name="year" value="{{ values.year or '' }}" maxlength="10">
+    </label>
+    <label>Status
+      <select name="status">
+        {% for s in statuses %}<option {% if values.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Progress (0–100)
+      <input type="number" name="progress" min="0" max="100" value="{{ values.progress if values.progress is not none else 0 }}" required>
+      <small class="muted">100 shows a green “done” badge, anything lower shows as in progress.</small>
+    </label>
+    <label>Project lead
+      <select name="lead">
+        <option value="">None</option>
+        {% for m in members %}<option value="{{ m.slug }}" {% if values.lead == m.slug %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <label>Summary <small class="muted">(one or two sentences, shown on the cards)</small>
+    <textarea name="summary" rows="2" maxlength="300">{{ values.summary or '' }}</textarea>
+  </label>
+  <label>Description
+    <textarea name="description" rows="6" maxlength="3000">{{ values.description or '' }}</textarea>
+  </label>
+  <div class="grid2">
+    <label>Highlights <small class="muted">(one per line)</small>
+      <textarea name="highlights" rows="5">{{ values.highlights or '' }}</textarea>
+    </label>
+    <label>Technology <small class="muted">(separate with commas)</small>
+      <textarea name="tech" rows="5">{{ values.tech or '' }}</textarea>
+    </label>
+  </div>
+
+  <label>Video link <small class="muted">(optional YouTube or Vimeo address, shown as a player on the project page)</small>
+    <input type="url" name="video_url" value="{{ values.video_url or '' }}" maxlength="300" placeholder="https://www.youtube.com/watch?v=...">
+  </label>
+  <p class="muted">
+    {% if slug %}Photos and videos for this project are managed on its <a href="{{ url_for('admin.project_media', slug=slug) }}">Media page</a>.
+    {% else %}After saving, add photos and videos from the project's Media page.{% endif %}
+  </p>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Save project</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin.projects') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

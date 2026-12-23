@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf %}
+{% block title %}Site information{% endblock %}
+{% block content %}
+<h1>Site information</h1>
+<p class="muted">Shown in the header, footer, contact page and browser tab.
+  {% if edited %}You are editing a saved version.{% else %}Nothing has been edited here yet: these values come from Global Config / data.py.{% endif %}</p>
+
+<form class="card form" method="post" action="{{ url_for('admin.site_info') }}">
+  {{ csrf() }}
+  <div class="grid2">
+    <label>Site name
+      <input name="name" value="{{ values.name or '' }}" maxlength="60" required>
+    </label>
+    <label>Tagline
+      <input name="tagline" value="{{ values.tagline or '' }}" maxlength="120">
+    </label>
+  </div>
+  <label>Description <small class="muted">(also used for search engines and link previews)</small>
+    <textarea name="description" rows="2" maxlength="300">{{ values.description or '' }}</textarea>
+  </label>
+
+  <div class="grid2">
+    <label>Email
+      <input type="email" name="email" value="{{ values.email or '' }}" maxlength="254" required>
+    </label>
+    <label>Phone <small class="muted">(as you want it displayed)</small>
+      <input name="phone" value="{{ values.phone or '' }}" maxlength="30" placeholder="+62 812-3456-7890">
+    </label>
+    <label>WhatsApp number <small class="muted">(digits with country code, for the chat button; leave empty to hide it)</small>
+      <input name="whatsapp" value="{{ values.whatsapp or '' }}" maxlength="30" inputmode="numeric" placeholder="628123456789">
+    </label>
+    <label>Address / location
+      <input name="location" value="{{ values.location or '' }}" maxlength="120">
+    </label>
+  </div>
+
+  <label>Social links <small class="muted">(one per line, written as  Label | https://address)</small>
+    <textarea name="socials" rows="5" placeholder="GitHub | https://github.com/logicart&#10;Instagram | https://instagram.com/logicart">{{ values.socials or '' }}</textarea>
+  </label>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Save</button>
+  </div>
+</form>
+
+{% if edited %}
+<form class="reset" method="post" action="{{ url_for('admin.site_reset') }}" onsubmit="return confirm('Throw away your edits and go back to the Global Config / data.py values?')">{{ csrf() }}
+  <button class="btn btn-ghost btn-sm">Reset to defaults</button>
+</form>
+{% endif %}
+{% endblock %}

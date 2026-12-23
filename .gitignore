@@ -9,8 +9,12 @@
 # Runtime data
 messages.jsonl
 messages.csv
+content_overrides.json
+local_media/
+*.tmp
 
 # Python
 __pycache__/
 *.pyc
 .venv/
+venv/

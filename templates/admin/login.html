@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block title %}Log in{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<section class="login card">
+  <h1>Logic Art <span class="muted">admin</span></h1>
+  <form method="post" autocomplete="on">
+    <input type="hidden" name="csrf" value="{{ admin_csrf_token() }}">
+    <label>Username
+      <input type="text" name="username" autocomplete="username" required autofocus>
+    </label>
+    <label>Password
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn btn-primary" type="submit">Log in</button>
+  </form>
+</section>
+{% endblock %}

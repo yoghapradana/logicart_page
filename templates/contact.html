@@ -29,9 +29,9 @@
       <div class="card">
         <h3>Direct</h3>
         <ul class="plain">
-          <li><span class="muted">Email</span><br><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
-          <li><span class="muted">WhatsApp</span><br><a href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener">{{ site.phone }}</a></li>
-          <li><span class="muted">Location</span><br>{{ site.location }}</li>
+          {% if site.email %}<li><span class="muted">Email</span><br><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+          {% if site.phone %}<li><span class="muted">{{ 'WhatsApp' if site.whatsapp else 'Phone' }}</span><br>{% if site.whatsapp %}<a href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener">{{ site.phone }}</a>{% else %}{{ site.phone }}{% endif %}</li>{% endif %}
+          {% if site.location %}<li><span class="muted">Location</span><br>{{ site.location }}</li>{% endif %}
         </ul>
       </div>
       <div class="card">

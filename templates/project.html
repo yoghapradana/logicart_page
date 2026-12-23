@@ -26,6 +26,31 @@
       <ul class="checks">
         {% for h in project.highlights %}<li>{{ h }}</li>{% endfor %}
       </ul>
+
+      {% if project.gallery or video_embed(project.video_url) %}
+      <h2>Documentation</h2>
+      {% if video_embed(project.video_url) %}
+      <div class="video-frame">
+        <iframe src="{{ video_embed(project.video_url) }}" title="{{ project.title }} video" loading="lazy" allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
+      {% endif %}
+      {% if project.gallery %}
+      <div class="gallery">
+        {% for g in project.gallery %}
+        <figure>
+          {% if media_kind(g.file) == 'video' %}
+          <video src="{{ url_for('media_file', filename=g.file) }}" controls preload="metadata" playsinline></video>
+          {% else %}
+          <a href="{{ url_for('media_file', filename=g.file) }}" target="_blank" rel="noopener"><img src="{{ url_for('media_file', filename=g.file) }}" alt="{{ g.caption or project.title }}" loading="lazy"></a>
+          {% endif %}
+          {% if g.caption %}<figcaption>{{ g.caption }}</figcaption>{% endif %}
+        </figure>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endif %}
     </div>
 
     <aside class="card side">

@@ -5,6 +5,7 @@ Flask team profile and portfolio, deployed on Vercel from Git.
 - Site content (team, projects, stats, ...) lives in **Vercel Global Config**. Defaults are in `data.py`.
 - Contact messages are saved to a **private Vercel Blob** store.
 - Static files live in `public/` (Vercel serves them from its CDN).
+- A hidden **admin area** at `/02092019/` manages projects and messages (nothing on the site links to it).
 
 ## Run locally
 
@@ -45,3 +46,28 @@ Open the Blob store in the dashboard, or put `BLOB_READ_WRITE_TOKEN` in `.env` a
 ```bash
 python export_messages.py        # writes messages.csv
 ```
+
+## Admin area (`/02092019/`)
+
+Type the address yourself: no page links to it. It returns 404 until you set a password.
+
+1. Create the password hash: `python make_admin_hash.py`
+2. Local: put `ADMIN_PASSWORD_HASH='...'` (single quotes) and optionally `ADMIN_USERNAME` (default `admin`) in `.env`.
+3. Vercel: add the same two variables under **Settings > Environment Variables** (paste the hash without quotes), then redeploy.
+
+What it does:
+
+- **Projects**: add, edit, delete, reorder (the first three show on the home page), reset to the Global Config / `data.py` list. Each project has a **Media** page for photos and short videos (the first photo is the card cover) and an optional YouTube/Vimeo link shown as a player.
+- **Team**: add, edit, delete, reorder members and upload their photos (initials show when there is no photo).
+- **Site**: name, tagline, description, email, phone, WhatsApp number, address and social links. Links must start with `https://`. An empty WhatsApp number hides the chat button.
+- **Messages**: read, mark handled, delete, reply by email, download CSV.
+
+Photos and videos:
+
+- Stored in the same private Blob store under `media/` (locally in `local_media/`) and shown to visitors through the site's own `/media/...` address, so the store stays private.
+- Each upload must be under **4 MB**, because Vercel rejects larger requests. Photos are shrunk in the browser and again on the server, which also removes hidden data such as GPS location. JPG, PNG and WebP photos and MP4 and WebM videos are accepted; anything else is refused. For longer videos, use the YouTube/Vimeo link.
+- Deleting a project, a member or a gallery item deletes its files. Resetting a list to defaults deletes the files you uploaded for it.
+
+Where edits are saved: the private Blob store (`content/`, `media/` and `messages/`), or `content_overrides.json` and `messages.jsonl` when running locally without Blob. Admin edits win over Global Config and `data.py`, so running `seed.py` does not change a project list you edited here (use **Reset to defaults** for that). The last 20 saved versions are kept in `content/versions/`. On Vercel, a change can take up to about a minute to reach every visitor.
+
+Changing `ADMIN_PASSWORD_HASH` or `ADMIN_USERNAME` signs everyone out. Failed logins are throttled, but each Vercel server instance counts separately, so use a long password.

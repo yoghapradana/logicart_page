@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>{% block title %}Admin{% endblock %} · Logic Art admin</title>
+  <link rel="stylesheet" href="{{ url_for('admin.static', filename='admin.css') }}">
+  <script src="{{ url_for('admin.static', filename='admin.js') }}" defer></script>
+</head>
+<body>
+{% block header %}
+<header class="bar">
+  <div class="bar-inner">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}">Logic Art <span>admin</span></a>
+    <nav class="nav" aria-label="Admin">
+      <a href="{{ url_for('admin.dashboard') }}" {% if request.endpoint == 'admin.dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+      <a href="{{ url_for('admin.projects') }}" {% if request.endpoint and request.endpoint.startswith('admin.project') %}aria-current="page"{% endif %}>Projects</a>
+      <a href="{{ url_for('admin.team') }}" {% if request.endpoint and request.endpoint.startswith('admin.team') %}aria-current="page"{% endif %}>Team</a>
+      <a href="{{ url_for('admin.site_info') }}" {% if request.endpoint and request.endpoint.startswith('admin.site') %}aria-current="page"{% endif %}>Site</a>
+      <a href="{{ url_for('admin.messages') }}" {% if request.endpoint and request.endpoint.startswith('admin.message') %}aria-current="page"{% endif %}>Messages</a>
+    </nav>
+    <div class="bar-end">
+      <a class="btn btn-ghost btn-sm" href="/" target="_blank" rel="noopener">View site</a>
+      <form method="post" action="{{ url_for('admin.logout') }}">
+        <input type="hidden" name="csrf" value="{{ admin_csrf_token() }}">
+        <button class="btn btn-sm" type="submit">Log out</button>
+      </form>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+<main class="wrap">
+  {% with items = get_flashed_messages(with_categories=true) %}
+    {% for category, message in items %}
+      <div class="flash {{ category }}" role="status">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

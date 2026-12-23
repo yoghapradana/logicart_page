@@ -85,9 +85,9 @@
       <div>
         <h4>Contact</h4>
         <ul>
-          <li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
-          <li><a href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener">{{ site.phone }}</a></li>
-          <li>{{ site.location }}</li>
+          {% if site.email %}<li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+          {% if site.phone %}<li>{% if site.whatsapp %}<a href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener">{{ site.phone }}</a>{% else %}{{ site.phone }}{% endif %}</li>{% endif %}
+          {% if site.location %}<li>{{ site.location }}</li>{% endif %}
         </ul>
       </div>
     </div>

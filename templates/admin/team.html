@@ -1,0 +1,56 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf %}
+{% block title %}Team{% endblock %}
+{% block content %}
+<div class="row-head">
+  <h1>Team</h1>
+  <a class="btn btn-primary" href="{{ url_for('admin.team_new') }}">+ New member</a>
+</div>
+<p class="muted">Members show on the Team page in this order.
+  {% if edited %}You are editing a saved list.{% else %}Nothing has been edited here yet: the list below comes from Global Config / data.py and becomes yours on the first save.{% endif %}</p>
+
+{% if members %}
+<div class="table-wrap card">
+  <table>
+    <thead><tr><th>#</th><th>Member</th><th>Role</th><th class="right">Actions</th></tr></thead>
+    <tbody>
+    {% for m in members %}
+      <tr>
+        <td class="muted">{{ loop.index }}</td>
+        <td>
+          <div class="who-row">
+            {% if m.photo %}<img class="thumb round" src="{{ url_for('media_file', filename=m.photo) }}" alt="" loading="lazy">
+            {% else %}<span class="thumb round ph" aria-hidden="true">{{ (m.name.split()|map('first')|join(''))[:2]|upper }}</span>{% endif %}
+            <strong>{{ m.name }}</strong>
+          </div>
+        </td>
+        <td>{{ m.role }}</td>
+        <td class="right actions">
+          <form method="post" action="{{ url_for('admin.team_move', slug=m.slug) }}">{{ csrf() }}
+            <input type="hidden" name="direction" value="up">
+            <button class="btn btn-sm" title="Move up" aria-label="Move {{ m.name }} up" {% if loop.first %}disabled{% endif %}>&uarr;</button>
+          </form>
+          <form method="post" action="{{ url_for('admin.team_move', slug=m.slug) }}">{{ csrf() }}
+            <input type="hidden" name="direction" value="down">
+            <button class="btn btn-sm" title="Move down" aria-label="Move {{ m.name }} down" {% if loop.last %}disabled{% endif %}>&darr;</button>
+          </form>
+          <a class="btn btn-sm" href="{{ url_for('admin.team_edit', slug=m.slug) }}">Edit</a>
+          <form method="post" action="{{ url_for('admin.team_delete', slug=m.slug) }}" onsubmit="return confirm('Remove this member and their photo? Projects they lead will show no lead.')">{{ csrf() }}
+            <button class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif not failed %}
+<p class="card empty">No team members. Add one, or reset to the default list.</p>
+{% endif %}
+
+{% if edited %}
+<form class="reset" method="post" action="{{ url_for('admin.team_reset') }}" onsubmit="return confirm('Throw away your edits, including uploaded photos, and go back to the Global Config / data.py list?')">{{ csrf() }}
+  <button class="btn btn-ghost btn-sm">Reset to defaults</button>
+</form>
+{% endif %}
+{% endblock %}
